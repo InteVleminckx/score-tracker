@@ -30,7 +30,11 @@ export interface GameSummary {
 
 export interface GameEngine {
   readonly gameTypeId: string;
-  initialState(playerIds: string[]): unknown;
+  /**
+   * @param variant The variant id chosen at game creation (see
+   *   `GameTypeDefinition.variants`), or null for games without variants.
+   */
+  initialState(playerIds: string[], variant: string | null): unknown;
   deserializeAction(data: Record<string, unknown>): GameAction;
   summarize(state: unknown, playerIds: string[]): GameSummary;
 }

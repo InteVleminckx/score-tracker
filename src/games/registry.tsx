@@ -5,6 +5,12 @@ import { exampleEngine } from './example';
 import { RoundEntry as ExampleRoundEntry } from './example/RoundEntry';
 import { wiezenEngine } from './wiezen';
 import { RoundEntry as WiezenRoundEntry } from './wiezen/RoundEntry';
+import { chineesPoepenEngine } from './chinees-poepen';
+import { RoundEntry as ChineesPoepenRoundEntry } from './chinees-poepen/RoundEntry';
+import {
+  CHINEES_POEPEN_VARIANTS,
+  MAX_PLAYERS as CHINEES_POEPEN_MAX_PLAYERS,
+} from './chinees-poepen/rules';
 
 const yinGameType: GameTypeDefinition = {
   id: yinEngine.gameTypeId,
@@ -31,6 +37,19 @@ const exampleGameType: GameTypeDefinition = {
   RoundEntry: ExampleRoundEntry,
 };
 
+const chineesPoepenGameType: GameTypeDefinition = {
+  id: chineesPoepenEngine.gameTypeId,
+  nameKey: 'gameTypes.chinees-poepen.name',
+  descriptionKey: 'gameTypes.chinees-poepen.description',
+  engine: chineesPoepenEngine,
+  RoundEntry: ChineesPoepenRoundEntry,
+  maxPlayers: CHINEES_POEPEN_MAX_PLAYERS,
+  variants: CHINEES_POEPEN_VARIANTS.map((id) => ({
+    id,
+    nameKey: `chineesPoepen.variant.${id}`,
+  })),
+};
+
 /**
  * The UI-facing list of playable game types. `import.meta.env.DEV` is
  * statically replaced with `false` by Vite in production builds, so Rollup's
@@ -40,6 +59,7 @@ const exampleGameType: GameTypeDefinition = {
 export const gameTypeDefinitions: GameTypeDefinition[] = [
   yinGameType,
   wiezenGameType,
+  chineesPoepenGameType,
   ...(import.meta.env.DEV ? [exampleGameType] : []),
 ];
 

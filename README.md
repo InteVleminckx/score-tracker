@@ -28,6 +28,7 @@ Deployment is automatic on push to `main` via `.github/workflows/deploy.yml`, wh
 |---|---|---|
 | **Yin** | Live | See below |
 | **Wiezen** | Live | See below |
+| **Chinees poepen** | Live | See below |
 | **Example Game** | Dev only (hidden on GitHub Pages) | Template for building a new game type — see [Adding a new game](#adding-a-new-game) |
 
 ### Yin
@@ -71,6 +72,21 @@ Supported contracts and their scoring (per the Wikipedia table; the wiki page do
 For 2-player contracts, both players on the winning side gain the listed points from both players on the losing side. For solo contracts, the soloist gains 3× the listed points, split as a loss of the listed amount from each of the three opponents. These point values reflect one common table for this game — if your table plays different house rules, they're centralized in `src/games/wiezen/contracts.ts`.
 
 Hartenheer isn't from the Wikipedia table — it's a house rule for hands where nobody bids and nobody wants to go alone: the cards get played out instead of being reshuffled, and whoever ends up with the King of Hearts pays the other three.
+
+### Chinees poepen
+
+A trick-guessing game for 2–7 players. Pick a version when creating the game:
+
+- **Standard (15 rounds):** 1, 2, 3, 4, 5, 6, 7, 7, 7, 6, 5, 4, 3, 2, 1 cards.
+- **Extended (16 rounds):** the same, with a **King of Hearts** round after the second 7. No tricks are said or counted in that round; whoever ends up with the King of Hearts gets -10.
+
+Each round, going around the table starting with the player after the dealer (rotates every round):
+
+1. Everyone says how many tricks they'll get. The last player may not say a number that makes the total equal the number of cards.
+2. After playing, everyone enters how many tricks they actually got (must add up to the number of cards).
+3. Exact: **+10 + tricks said**. Wrong: **minus the difference** between said and got.
+
+After the last round the lowest score loses (ties go to whoever comes first in counting order). The schedule, bonus and King of Hearts penalty live in `src/games/chinees-poepen/rules.ts`.
 
 ## Architecture
 

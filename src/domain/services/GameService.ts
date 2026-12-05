@@ -23,10 +23,20 @@ export class GameService {
     this.cache = cache;
   }
 
-  async createGame(gameTypeId: string, players: Player[]): Promise<Game> {
+  async createGame(
+    gameTypeId: string,
+    players: Player[],
+    variant: string | null = null,
+  ): Promise<Game> {
     const id = crypto.randomUUID();
     const playerNames = Object.fromEntries(players.map((p) => [p.id, p.name]));
-    const game = new Game({ id, gameTypeId, playerIds: players.map((p) => p.id), playerNames });
+    const game = new Game({
+      id,
+      gameTypeId,
+      playerIds: players.map((p) => p.id),
+      playerNames,
+      variant,
+    });
     await this.persist(game);
     return game;
   }

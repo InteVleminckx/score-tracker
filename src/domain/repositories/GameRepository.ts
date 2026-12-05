@@ -39,6 +39,8 @@ export class FirestoreGameRepository implements GameRepository {
       gameTypeId: (data.gameTypeId as string | undefined) ?? 'yin',
       playerIds: data.playerIds as GameSnapshot['playerIds'],
       playerNames: (data.playerNames as GameSnapshot['playerNames']) ?? {},
+      // Games created before variant support have no field; null = "no variant".
+      variant: (data.variant as string | null | undefined) ?? null,
       actions: data.actions as GameSnapshot['actions'],
       historyIndex: data.historyIndex as number,
       loserSignature: (data.loserSignature as string | null) ?? null,

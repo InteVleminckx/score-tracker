@@ -31,7 +31,7 @@ interface GameContextValue {
   loading: boolean;
   error: string | null;
   syncing: boolean;
-  createGame: (gameTypeId: string, players: Player[]) => Promise<string>;
+  createGame: (gameTypeId: string, players: Player[], variant?: string | null) => Promise<string>;
   loadGame: (id: string) => Promise<void>;
   dispatch: (action: GameAction) => Promise<void>;
   undo: () => Promise<void>;
@@ -86,11 +86,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
   );
 
   const createGame = useCallback(
-    async (gameTypeId: string, players: Player[]) => {
+    async (gameTypeId: string, players: Player[], variant: string | null = null) => {
       setLoading(true);
       setError(null);
       try {
-        const game = await gameService.createGame(gameTypeId, players);
+        const game = await gameService.createGame(gameTypeId, players, variant);
         gameRef.current = game;
         sync();
         return game.id;

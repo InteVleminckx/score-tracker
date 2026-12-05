@@ -18,6 +18,7 @@ export function NewGamePage() {
   const [busy, setBusy] = useState(false);
 
   const def = gameTypeId ? getGameTypeDefinition(gameTypeId) : undefined;
+  const [variant, setVariant] = useState<string | null>(def?.variants?.[0]?.id ?? null);
   if (!gameTypeId || !def) {
     // Unknown, or a dev-only game type opened in a build where it isn't registered.
     return <Navigate to="/" replace />;
@@ -36,15 +37,19 @@ export function NewGamePage() {
   };
 
   const minPlayers = def.requiredPlayers ?? 2;
-  const validCount = def.requiredPlayers
-    ? selectedIds.length === def.requiredPlayers
-    : selectedIds.length >= minPlayers;
+  const maxPlayers = def.requiredPlayers ?? def.maxPlayers ?? Infinity;
+  const validCount = selectedIds.length >= minPlayers && selectedIds.length <= maxPlayers;
+  const countHint = def.requiredPlayers
+    ? t('newGame.needExactPlayers', { count: def.requiredPlayers })
+    : def.maxPlayers
+      ? t('newGame.needPlayersRange', { min: minPlayers, max: def.maxPlayers })
+      : t('newGame.needTwoPlayers');
 
   const start = async () => {
     setBusy(true);
     try {
       const players = selectedIds.map((id) => users.find((u) => u.id === id)!);
-      const id = await createGame(gameTypeId, players);
+      const id = await createGame(gameTypeId, players, variant);
       navigate(`/game/${id}`);
     } finally {
       setBusy(false);
@@ -62,6 +67,29 @@ export function NewGamePage() {
         {t('common.back')}
       </Link>
       <h1 className="text-xl font-semibold">{t(def.nameKey)}</h1>
+
+      {def.variants && (
+        <div className="space-y-2">
+          <p className="text-sm text-slate-500">{t('newGame.selectVariant')}</p>
+          <div className="grid grid-cols-2 gap-3">
+            {def.variants.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                disabled={busy}
+                onClick={() => setVariant(v.id)}
+                className={`rounded-xl border px-4 py-4 text-base font-medium transition active:scale-95 disabled:opacity-50 ${
+                  variant === v.id
+                    ? 'border-indigo-600 bg-indigo-600 text-white'
+                    : 'border-slate-300 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+                }`}
+              >
+                {t(v.nameKey)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="space-y-2">
         <p className="text-sm text-slate-500">{t('newGame.selectPlayers')}</p>
@@ -87,9 +115,7 @@ export function NewGamePage() {
 
       {!validCount && (
         <p className="text-center text-sm text-amber-600 dark:text-amber-400">
-          {def.requiredPlayers
-            ? t('newGame.needExactPlayers', { count: def.requiredPlayers })
-            : t('newGame.needTwoPlayers')}
+          {countHint}
         </p>
       )}
 

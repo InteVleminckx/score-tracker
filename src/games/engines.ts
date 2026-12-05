@@ -2,6 +2,7 @@ import type { GameEngine } from './types';
 import { yinEngine } from './yin';
 import { exampleEngine } from './example';
 import { wiezenEngine } from './wiezen';
+import { chineesPoepenEngine } from './chinees-poepen';
 
 /**
  * Pure logic registry — imported by the domain layer (`Game.ts`), so it must
@@ -14,6 +15,7 @@ export const gameEngines: Record<string, GameEngine> = {
   [yinEngine.gameTypeId]: yinEngine,
   [exampleEngine.gameTypeId]: exampleEngine,
   [wiezenEngine.gameTypeId]: wiezenEngine,
+  [chineesPoepenEngine.gameTypeId]: chineesPoepenEngine,
 };
 
 export function getEngine(gameTypeId: string): GameEngine {
